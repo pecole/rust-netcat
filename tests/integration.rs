@@ -23,6 +23,17 @@ fn free_udp_port() -> u16 {
 }
 
 fn rnc() -> Command {
+    // The first exec of a freshly built binary can be slow (e.g. macOS
+    // Gatekeeper scanning it), which would blow through the fixed
+    // "wait for the server to start listening" sleeps below. Run it once
+    // up front so every test sees a warm, fast-starting binary.
+    static WARM_UP: std::sync::Once = std::sync::Once::new();
+    WARM_UP.call_once(|| {
+        let _ = Command::new(env!("CARGO_BIN_EXE_rnc"))
+            .arg("--version")
+            .stdout(Stdio::null())
+            .status();
+    });
     Command::new(env!("CARGO_BIN_EXE_rnc"))
 }
 
