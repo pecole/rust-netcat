@@ -1,5 +1,5 @@
 use std::io::{Read, Write};
-use std::net::{TcpListener, UdpSocket};
+use std::net::{TcpListener, TcpStream, UdpSocket};
 use std::process::{Command, Stdio};
 use std::thread;
 use std::time::Duration;
@@ -141,4 +141,32 @@ fn keep_open_accepts_a_second_connection() {
     server.kill().expect("failed to kill server");
     let output = server.wait_with_output().expect("server did not exit");
     assert_eq!(output.stdout, b"firstsecond");
+}
+
+#[test]
+fn exec_hangs_up_when_the_command_ends() {
+    let port = free_tcp_port();
+
+    let mut server = rnc()
+        .args(["-l", "-p", &port.to_string(), "-e", "echo hi"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("failed to spawn server");
+
+    thread::sleep(Duration::from_millis(300));
+
+    let mut client = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    client
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let mut output = String::new();
+    let result = client.read_to_string(&mut output);
+    drop(client);
+    let status = server.wait().expect("server did not exit");
+
+    result.expect("the server kept the connection open");
+    assert_eq!(output.trim_end(), "hi");
+    assert!(status.success());
 }
