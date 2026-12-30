@@ -32,7 +32,30 @@ JSON構造化ログ、受信内容の正規表現フィルタ、帯域制限、�
 
 ## インストール
 
-### 前提
+### プリビルドバイナリをダウンロード(Rust不要・最も手軽)
+
+タグ付きリリース(`vX.Y.Z`)ごとに、GitHub Actionsが Linux / macOS(Intel・Apple Silicon)/
+Windows 向けのバイナリを自動ビルドし、[Releases ページ](https://github.com/pecole/rust-netcat/releases)
+に添付します。Rustのインストールは不要です。
+
+```bash
+# 例: Linux x86_64
+curl -L https://github.com/pecole/rust-netcat/releases/latest/download/rnc-linux-x86_64.tar.gz | tar xz
+./rnc-linux-x86_64/rnc --version
+```
+
+macOSやWindowsも同様に、該当アーキテクチャの `.tar.gz` / `.zip` をReleasesページからダウンロードして
+展開するだけで使えます。`SHA256SUMS.txt` でダウンロードしたファイルの整合性も確認できます。
+
+### `cargo install`(Rustツールチェインがあれば)
+
+リポジトリをクローンせず、直接インストールできます。
+
+```bash
+cargo install --git https://github.com/pecole/rust-netcat.git
+```
+
+### 前提(ソースからビルドする場合)
 
 - [Rust ツールチェイン](https://www.rust-lang.org/tools/install)(`cargo`)がインストールされていること
 
